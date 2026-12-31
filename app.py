@@ -18,10 +18,11 @@ app.secret_key = os.getenv("FLASK_SECRET_KEY")
 
 SUPABASE_URL = os.getenv("SUPABASE_URL")
 SUPABASE_KEY = os.getenv("SUPABASE_KEY")
+APP_URL = os.getenv("APP_URL", "").rstrip("/")
 BUCKET_NAME = "cloud-files"
 
 if not app.secret_key or not SUPABASE_URL or not SUPABASE_KEY:
-    raise ValueError("Check your .env configuration")
+    raise ValueError("Check your environment configuration")
 
 supabase = create_client(SUPABASE_URL, SUPABASE_KEY)
 
@@ -88,17 +89,18 @@ def home():
     return render_template("index.html", files=files)
 
 
-# Google Login
 @app.route("/login/google")
 def google_login():
     try:
+        if not APP_URL:
+            raise ValueError("APP_URL is not configured")
+
+        redirect_url = f"{APP_URL}/auth-callback"
+
         response = supabase.auth.sign_in_with_oauth({
             "provider": "google",
             "options": {
-                "redirect_to": url_for(
-                    "auth_callback",
-                    _external=True
-                )
+                "redirect_to": redirect_url
             }
         })
 
@@ -115,7 +117,6 @@ def login():
     return render_template("login.html")
 
 
-# Google Authentication Callback
 @app.route("/auth-callback")
 def auth_callback():
     code = request.args.get("code")
@@ -126,10 +127,9 @@ def auth_callback():
 
     try:
         response = supabase.auth.exchange_code_for_session({
-    "auth_code": code
-})
+            "auth_code": code
+        })
 
-        # Handle Supabase response formats
         if isinstance(response, dict):
             user = response.get("user")
             auth_session = response.get("session")
