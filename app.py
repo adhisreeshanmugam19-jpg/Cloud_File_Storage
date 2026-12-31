@@ -58,6 +58,10 @@ def format_file_size(size):
 
 @app.route("/")
 def home():
+    # Handle OAuth callback if Supabase returns to /
+    if request.args.get("code"):
+        return auth_callback()
+
     if "user" not in session:
         return redirect(url_for("login"))
 
