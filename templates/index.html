@@ -1,0 +1,86 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CloudVault - Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="dashboard">
+
+    <header class="topbar">
+        <div>
+            <h1>CloudVault</h1>
+            <p>Cloud File Storage Dashboard</p>
+        </div>
+        <a class="logout-btn" href="{{ url_for('logout') }}">Logout</a>
+    </header>
+
+    <section class="welcome">
+        <h2>Welcome to Your Cloud Storage</h2>
+        <p>Upload, manage and access your files securely.</p>
+    </section>
+
+    <section class="upload-box">
+        <h2>Upload New File</h2>
+
+        <form action="{{ url_for('upload') }}" method="POST"
+              enctype="multipart/form-data">
+            <input type="file" name="file" required>
+            <button type="submit">Upload File</button>
+        </form>
+    </section>
+
+    <section class="files-section">
+        <h2>My Files</h2>
+
+        {% if files %}
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>File Name</th>
+                        <th>File Type</th>
+                        <th>Size</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for file in files %}
+                    <tr>
+                        <td>{{ file.name }}</td>
+                        <td>{{ file.file_type }}</td>
+                        <td>{{ file.size_display }}</td>
+                        <td class="actions">
+                            {% if file.previewable %}
+                            <a href="{{ url_for('preview', filename=file.name) }}">Preview</a>
+                            {% endif %}
+
+                            <a href="{{ url_for('download', filename=file.name) }}">Download</a>
+
+                            <form action="{{ url_for('delete', filename=file.name) }}"
+                                  method="POST"
+                                  onsubmit="return confirm('Delete this file?');">
+                                <button type="submit" class="delete-btn">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <h3>No Files Uploaded Yet</h3>
+            <p>Upload your first file to get started.</p>
+        </div>
+        {% endif %}
+    </section>
+
+</div>
+
+</body>
+</html>
